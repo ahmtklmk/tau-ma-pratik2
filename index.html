@@ -1,0 +1,2908 @@
+```html
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TAÜ A1 MA Sınav Simülatörü</title>
+  <style>
+    :root {
+      --primary: #0f3d5e;
+      --primary-light: #1a547d;
+      --accent: #0d9488;
+      --accent-hover: #0f766e;
+      --bg: #f4f7fa;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --success: #059669;
+      --success-bg: #d1fae5;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 4px 16px rgba(15, 61, 94, 0.08);
+      --shadow-sm: 0 2px 6px rgba(15, 61, 94, 0.05);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Header & Desktop Navigation */
+    .app-header {
+      background: var(--primary);
+      color: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 6px 9px;
+      border-radius: 8px;
+      letter-spacing: 0.4px;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.8);
+      margin: 0;
+    }
+
+    .desktop-nav {
+      display: none;
+      gap: 6px;
+    }
+
+    .desktop-nav button {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: rgba(255, 255, 255, 0.9);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .desktop-nav button.active {
+      background: #fff;
+      color: var(--primary);
+      border-color: #fff;
+    }
+
+    @media (min-width: 768px) {
+      .desktop-nav { display: flex; }
+      .bottom-nav { display: none !important; }
+      body { padding-bottom: 32px; }
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px 14px 92px;
+    }
+
+    @media (min-width: 768px) {
+      .container { padding: 24px 20px 40px; }
+    }
+
+    .view {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Panels */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 14px;
+    }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Buttons (min 48px for touch) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s, background 0.15s, opacity 0.15s;
+      text-decoration: none;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-light); }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-accent:hover:not(:disabled) { background: var(--accent-hover); }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border-color: #cbd5e1;
+    }
+    .btn-outline:hover:not(:disabled) { background: #f8fafc; }
+
+    .btn-sm {
+      min-height: 40px;
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-row > .btn {
+      flex: 1 1 140px;
+    }
+
+    /* Form Controls */
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    input[type="text"],
+    input[type="search"],
+    select,
+    textarea {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--text);
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 600px) {
+      .grid-2 { grid-template-columns: 1fr 1fr; }
+    }
+
+    .grid-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 640px) {
+      .grid-stats { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .stat-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .stat-value {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.2;
+    }
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    /* Mode Toggle & Info Chip */
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+      margin-bottom: 12px;
+    }
+    .mode-switch button {
+      min-height: 44px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mode-switch button.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .student-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      color: var(--primary);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      cursor: pointer;
+    }
+
+    .script-box {
+      background: #f8fafc;
+      border-left: 4px solid var(--accent);
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      color: var(--text);
+      margin-top: 8px;
+    }
+
+    /* Authentic TAÜ MA Card */
+    .ma-card-wrapper {
+      background: #fff;
+      border: 2px solid var(--primary);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+      position: relative;
+    }
+
+    .ma-card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .badge-primary { background: #e0f2fe; color: var(--primary); }
+    .badge-teal { background: #ccfbf1; color: #0f766e; }
+    .badge-success { background: var(--success-bg); color: var(--success); }
+    .badge-warning { background: var(--warning-bg); color: #b45309; }
+    .badge-danger { background: var(--danger-bg); color: var(--danger); }
+    .badge-muted { background: #f1f5f9; color: var(--text-muted); }
+
+    .ma-card-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: auto auto auto;
+      gap: 10px;
+    }
+
+    .ma-corner {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px 10px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 54px;
+    }
+
+    .ma-corner.extra-q {
+      border: 2px dashed var(--accent);
+      background: #f0fdfa;
+      color: var(--accent);
+      font-size: 24px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .ma-center {
+      grid-column: 1 / -1;
+      background: #f0f5fa;
+      border: 2px solid var(--primary);
+      border-radius: 12px;
+      padding: 18px 14px;
+      text-align: center;
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.3;
+    }
+
+    .ma-hidden-overlay {
+      text-align: center;
+      padding: 28px 16px;
+      background: #f8fafc;
+      border: 2px dashed #94a3b8;
+      border-radius: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Timer Section */
+    .timer-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 14px;
+      border-radius: var(--radius);
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .timer-svg-wrap {
+      position: relative;
+      width: 148px;
+      height: 148px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .timer-svg {
+      transform: rotate(-90deg);
+      width: 148px;
+      height: 148px;
+    }
+
+    .timer-text {
+      position: absolute;
+      text-align: center;
+    }
+
+    .timer-digits {
+      font-size: 34px;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1;
+    }
+
+    .timer-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+      margin-top: 4px;
+    }
+
+    .rec-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--danger);
+      margin-right: 6px;
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.85); }
+    }
+
+    /* Waveform meter */
+    .meter-wrap {
+      width: 100%;
+      max-width: 300px;
+      height: 14px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .meter-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), #22c55e, var(--warning));
+      border-radius: 999px;
+      transition: width 0.08s linear;
+    }
+
+    /* Checklist pills */
+    .checklist {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      margin-top: 6px;
+    }
+    .check-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      cursor: pointer;
+    }
+    .check-pill.done {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: var(--success);
+      text-decoration: line-through;
+    }
+
+    /* Banners */
+    .banner {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .banner-warning { background: var(--warning-bg); color: #92400e; border: 1px solid #fcd34d; }
+    .banner-danger { background: var(--danger-bg); color: #991b1b; border: 1px solid #fca5a5; }
+    .banner-info { background: #e0f2fe; color: #075985; border: 1px solid #7dd3fc; }
+
+    /* Analysis Result Cards */
+    .score-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(135deg, var(--primary), #164e63);
+      color: #fff;
+      padding: 18px;
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+    }
+    .score-big {
+      font-size: 40px;
+      font-weight: 900;
+      line-height: 1;
+    }
+    .subscore-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    @media (min-width: 600px) {
+      .subscore-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .subscore {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .subscore-num { font-size: 18px; font-weight: 800; color: var(--primary); }
+    .subscore-lbl { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+
+    .check-list-table {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #f8fafc;
+      font-size: 13px;
+    }
+
+    .error-item {
+      border-left: 3px solid var(--danger);
+      background: #fff5f5;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid #cbd5e1;
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 10px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Filter chips */
+    .chip-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .chip-scroll::-webkit-scrollbar { display: none; }
+    .chip {
+      flex: 0 0 auto;
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* Card List Item */
+    .card-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+    .card-item-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .card-item-topic {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 4px 0;
+    }
+    .prompt-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 8px 0 10px;
+    }
+    .prompt-tag {
+      background: #f1f5f9;
+      color: #334155;
+      font-size: 12px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    /* Bottom Mobile Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 50;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.06);
+    }
+
+    .bottom-nav button {
+      border: none;
+      background: transparent;
+      min-height: 60px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .bottom-nav button.active {
+      color: var(--accent);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+    }
+    .toast.show { opacity: 1; }
+
+    audio {
+      width: 100%;
+      height: 42px;
+      margin: 8px 0;
+    }
+
+    .muted { color: var(--text-muted); font-size: 13px; }
+    .hidden { display: none !important; }
+    .mt-2 { margin-top: 8px; }
+    .mb-2 { margin-bottom: 8px; }
+    .api-card { border: 1.5px solid var(--accent); background: #ffffff; }
+    .input-group { display: flex; gap: 8px; align-items: stretch; }
+    .input-group input { flex: 1; }
+    .input-group button { flex: 0 0 auto; min-width: 72px; }
+    .progress-track { width: 100%; height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .progress-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+    details.helper-note { background: #f8fafc; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 12.5px; color: var(--text-muted); margin-top: 10px; }
+    details.helper-note summary { font-weight: 700; color: var(--primary); cursor: pointer; }
+  </style>
+</head>
+<body>
+
+  <!-- Üst Başlık ve Masaüstü Sekmeleri -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge">TAÜ A1</div>
+        <div>
+          <h1 class="brand-title">MA Sınav Simülatörü</h1>
+          <p class="brand-sub">Mündlicher Ausdruck • 1:00 Hazırlık • 1:15 Konuşma</p>
+        </div>
+      </div>
+      <nav class="desktop-nav" aria-label="Ana menü">
+        <button data-nav="exam" class="active">Sınav</button>
+        <button data-nav="cards">Kartlar</button>
+        <button data-nav="history">Geçmiş</button>
+        <button data-nav="settings">Ayarlar</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== 1. SINAV GÖRÜNÜMÜ ==================== -->
+    <section id="view-exam" class="view active">
+      <!-- Öğrenci Bilgisi Özeti (Tıklayınca açılır) -->
+      <div id="student-chip" class="student-chip" role="button" tabindex="0">
+        <span id="student-chip-text">Ad: Emrah Kara • Kart: K-01</span>
+        <span id="student-chip-arrow">▼</span>
+      </div>
+      <div id="student-chip-detail" class="panel hidden" style="margin-top:-6px;">
+        <div class="muted" style="font-weight:700; color:var(--primary);">Konuşma Başındaki Zorunlu Giriş:</div>
+        <div id="quick-opening-preview" class="script-box"></div>
+        <div class="mt-2" style="text-align:right;">
+          <button class="btn btn-sm btn-outline" onclick="switchView('settings')">Bilgileri Düzenle</button>
+        </div>
+      </div>
+
+      <!-- Sınav Modu Seçimi -->
+      <div class="mode-switch" role="tablist">
+        <button id="mode-official" class="active" onclick="setExamMode('official')">Resmî Sınav Modu</button>
+        <button id="mode-practice" onclick="setExamMode('practice')">Pratik Modu</button>
+      </div>
+
+      <!-- Üst Kontroller -->
+      <div class="panel">
+        <div class="grid-2 mb-2">
+          <select id="exam-filter" aria-label="Kart kaynağı filtresi">
+            <option value="all">Tüm Kartlar (42+)</option>
+            <option value="Modelltest">Modelltest (K-01, K-02)</option>
+            <option value="MA Kartları">MA Kartları</option>
+            <option value="Özel">Özel Kartlarım</option>
+          </select>
+          <button id="btn-sound-toggle" class="btn btn-outline btn-sm" onclick="toggleSound()">
+            Sesli Uyarı: Açık
+          </button>
+        </div>
+        <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text-muted); font-weight:600; margin-bottom:12px;">
+          <input type="checkbox" id="chk-weak-only" style="width:18px; height:18px;" />
+          Sadece çalışmadığım / zayıf (&lt;14/20) kartlar
+        </label>
+        <div class="btn-row">
+          <button id="btn-draw-card" class="btn btn-outline" onclick="drawRandomCard()">
+            Rastgele Kart Çek
+          </button>
+          <button id="btn-start-exam" class="btn btn-primary" onclick="startPreparation()">
+            Sınavı Başlat (1:00)
+          </button>
+        </div>
+      </div>
+
+      <!-- MA Kart Görünümü -->
+      <div class="ma-card-wrapper">
+        <div class="ma-card-meta">
+          <span id="card-badge-id" class="badge badge-primary">K-01</span>
+          <span id="card-badge-source" class="badge badge-muted">Modelltest</span>
+        </div>
+
+        <div id="ma-card-hidden" class="ma-hidden-overlay hidden">
+          <div style="font-size:16px; font-weight:800; color:var(--primary); margin-bottom:6px;">
+            Resmî Sınav Modu: Kart Gizli
+          </div>
+          <div class="muted">
+            Hazırlık süresini başlattığınızda kart açılacak ve 1:00 geri sayım başlayacaktır.
+          </div>
+        </div>
+
+        <div id="ma-card-content" class="ma-card-grid">
+          <!-- JS ile doldurulur -->
+        </div>
+
+        <div id="extra-tip-banner" class="banner banner-info mt-2 hidden" style="margin-bottom:0;">
+          <strong>? Ekstra Nokta Kuralı:</strong> Bu soruyu veya kavramı doğrudan söylemeden konuyla ilgili ek bir bilgi ekleyin (ör. evin güzel bir yönü, sevdiğiniz detay vb.).
+        </div>
+        <div id="card-note-box" class="muted mt-2 hidden" style="font-style:italic;"></div>
+      </div>
+
+      <!-- Aşama 1 & 2: Zamanlayıcı & Kayıt Alanı -->
+      <div id="stage-timer-panel" class="panel hidden">
+        <div id="prep-warning-banner" class="banner banner-warning hidden">
+          Not almak yasaktır! Bir kelimeyi anlamasanız bile soru sorulamaz ve yeni kart verilmez.
+        </div>
+
+        <div class="timer-box">
+          <div id="stage-status-label" style="font-size:14px; font-weight:800; color:var(--primary);">
+            Lese- und Vorbereitungszeit
+          </div>
+          <div class="timer-svg-wrap">
+            <svg class="timer-svg" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="52" fill="none" stroke="#e2e8f0" stroke-width="10"></circle>
+              <circle id="timer-ring" cx="60" cy="60" r="52" fill="none" stroke="#0d9488" stroke-width="10"
+                stroke-linecap="round" stroke-dasharray="326.72" stroke-dashoffset="0"></circle>
+            </svg>
+            <div class="timer-text">
+              <div id="timer-digits" class="timer-digits tabular">01:00</div>
+              <div id="timer-sub" class="timer-label">HAZIRLIK</div>
+            </div>
+          </div>
+
+          <!-- Mikrofon Seviye Göstergesi (Konuşma Aşaması) -->
+          <div id="mic-meter-area" class="hidden" style="width:100%; display:flex; flex-direction:column; align-items:center; gap:6px;">
+            <div class="meter-wrap">
+              <div id="meter-bar" class="meter-bar"></div>
+            </div>
+            <div class="muted" style="font-size:12px;">Canlı mikrofon seviyesi</div>
+          </div>
+
+          <!-- Pratik Modunda Giriş Cümlesi Rehberi -->
+          <div id="practice-speaking-script" class="script-box hidden" style="width:100%; font-size:13px;"></div>
+
+          <!-- Giriş Kontrol Listesi (5 öğe) -->
+          <div id="opening-checklist" class="checklist hidden">
+            <button type="button" class="check-pill" onclick="this.classList.toggle('done')">Ad</button>
+            <button type="button" class="check-pill" onclick="this.classList.toggle('done')">Matrikelnummer</button>
+            <button type="button" class="check-pill" onclick="this.classList.toggle('done')">Tarih</button>
+            <button type="button" class="check-pill" onclick="this.classList.toggle('done')">Sınıf</button>
+            <button type="button" class="check-pill" onclick="this.classList.toggle('done')">Kartennummer</button>
+          </div>
+        </div>
+
+        <div id="prep-controls" class="btn-row hidden">
+          <button class="btn btn-accent" onclick="skipPrepToRecord()">Hazırım → Kaydı Başlat</button>
+          <button class="btn btn-outline" onclick="cancelActiveSession()">İptal</button>
+        </div>
+
+        <div id="record-controls" class="btn-row hidden">
+          <button id="btn-pause-rec" class="btn btn-outline" onclick="togglePauseRecording()">Duraklat</button>
+          <button class="btn btn-danger" onclick="stopRecording()">Kaydı Bitir</button>
+        </div>
+      </div>
+
+      <!-- Mikrofon Hata Mesajı -->
+      <div id="mic-error-banner" class="banner banner-danger hidden">
+        <strong>Mikrofon açılamadı!</strong><br />
+        Android Chrome'da: Adres çubuğundaki kilit/ayar simgesi → <em>İzinler / Site Ayarları → Mikrofon → İzin ver</em> adımını kontrol edin. Sayfanın HTTPS üzerinden açıldığından emin olun (gömülü iframe içinde mikrofon kısıtlanmış olabilir).<br />
+        <div class="mt-2">Alternatif olarak telefonun kendi <strong>Ses Kaydedici</strong> uygulamasıyla kaydedip aşağıdaki <strong>"Ses Dosyası Yükle"</strong> butonunu kullanabilirsiniz.</div>
+      </div>
+
+      <!-- Aşama 3: Kayıt Hazır & İnceleme -->
+      <div id="stage-review-panel" class="panel hidden">
+        <div class="panel-title">
+          <span>Kayıt Hazır & İnceleme</span>
+          <span id="review-duration-badge" class="badge badge-teal tabular">00:00 / 01:15</span>
+        </div>
+        <audio id="review-audio-player" controls></audio>
+        <div class="muted mb-2">Dosya adı: <strong id="review-filename-preview"></strong></div>
+
+        <div class="btn-row mb-2">
+          <button id="btn-analyze" class="btn btn-accent" onclick="analyzeCurrentRecording()">
+            Gemini ile Analiz Et ve Puanla
+          </button>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary btn-sm" onclick="downloadCurrentRecording()">Kaydı İndir</button>
+          <button class="btn btn-outline btn-sm" onclick="retrySameCard()">Tekrar Kaydet</button>
+          <button class="btn btn-outline btn-sm" onclick="drawAndReset()">Yeni Kart Çek</button>
+        </div>
+      </div>
+
+      <!-- Yedek Ses Dosyası Yükleme -->
+      <div class="panel">
+        <div class="panel-title" style="font-size:14px; margin-bottom:6px;">
+          <span>Telefon Kaydedicisinden Ses Yükle</span>
+        </div>
+        <p class="muted" style="margin:0 0 10px;">
+          Mikrofon izni yoksa veya başka bir uygulamada kaydettiyseniz (.m4a, .mp3, .wav, .ogg, .webm) buradan yükleyip doğrudan analiz ettirebilirsiniz.
+        </p>
+        <label class="btn btn-outline btn-block" style="cursor:pointer;">
+          Ses Dosyası Yükle
+          <input type="file" id="audio-file-input" accept="audio/*" class="hidden" onchange="handleUploadedAudio(event)" />
+        </label>
+      </div>
+
+      <!-- Analiz Yükleniyor & Sonuç Alanı -->
+      <div id="analysis-loading" class="panel hidden" style="text-align:center; padding:28px 16px;">
+        <div class="spinner"></div>
+        <div style="font-weight:700; color:var(--primary);">Sesiniz analiz ediliyor...</div>
+        <div class="muted mt-2">Transkripsiyon, açılış kontrolü ve 20 puanlık değerlendirme hazırlanıyor.</div>
+      </div>
+
+      <div id="analysis-error" class="banner banner-danger hidden"></div>
+      <div id="analysis-missing-key" class="banner banner-warning hidden">
+        <strong>Gemini API Anahtarı Girilmedi</strong><br />
+        Bu siteyi GitHub Pages üzerinden bağımsız kullandığınız için analiz özelliğini açmak adına kişisel Gemini API anahtarınızı <strong>Ayarlar</strong> sekmesine girmeniz gerekir.
+        <div class="mt-2">
+          <button class="btn btn-primary btn-sm" onclick="focusApiKeySetting()">Ayarlar'da API Anahtarı Gir</button>
+        </div>
+      </div>
+      <div id="analysis-result-container" class="hidden"></div>
+    </section>
+
+    <!-- ==================== 2. KARTLAR GÖRÜNÜMÜ ==================== -->
+    <section id="view-cards" class="view">
+      <div class="panel">
+        <div class="panel-title">
+          <span>Kart Havuzu (<span id="cards-count-label">42</span>)</span>
+          <button class="btn btn-accent btn-sm" onclick="openCardModal()">+ Yeni Kart Ekle</button>
+        </div>
+        <input type="search" id="cards-search" placeholder="Almanca konu veya ipucu ara..." oninput="renderCardsList()" />
+        <div class="chip-scroll mt-2" id="cards-filter-chips">
+          <button class="chip active" data-filter="all" onclick="setCardsFilter('all')">Tümü</button>
+          <button class="chip" data-filter="Modelltest" onclick="setCardsFilter('Modelltest')">Modelltest</button>
+          <button class="chip" data-filter="MA Kartları" onclick="setCardsFilter('MA Kartları')">MA Kartları</button>
+          <button class="chip" data-filter="Özel" onclick="setCardsFilter('Özel')">Özel Kartlarım</button>
+          <button class="chip" data-filter="unpracticed" onclick="setCardsFilter('unpracticed')">Çalışılmayanlar</button>
+          <button class="chip" data-filter="weak" onclick="setCardsFilter('weak')">Zayıf (&lt;14/20)</button>
+        </div>
+      </div>
+      <div id="cards-list-container"></div>
+    </section>
+
+    <!-- ==================== 3. GEÇMİŞ GÖRÜNÜMÜ ==================== -->
+    <section id="view-history" class="view">
+      <div class="grid-stats">
+        <div class="stat-card">
+          <div id="stat-total" class="stat-value tabular">0</div>
+          <div class="stat-label">Toplam Deneme</div>
+        </div>
+        <div class="stat-card">
+          <div id="stat-avg" class="stat-value tabular">—</div>
+          <div class="stat-label">Ortalama (/20)</div>
+        </div>
+        <div class="stat-card">
+          <div id="stat-best" class="stat-value tabular">—</div>
+          <div class="stat-label">En Yüksek</div>
+        </div>
+        <div class="stat-card">
+          <div id="stat-unique" class="stat-value tabular">0/42</div>
+          <div class="stat-label">Çalışılan Kart</div>
+        </div>
+      </div>
+      <div id="history-list-container"></div>
+    </section>
+
+    <!-- ==================== 4. AYARLAR GÖRÜNÜMÜ ==================== -->
+    <section id="view-settings" class="view">
+      <!-- YENİ: Gemini API Yapılandırması -->
+      <div class="panel api-card">
+        <div class="panel-title">
+          <span>Gemini API Yapılandırması</span>
+          <span id="api-status-badge" class="badge badge-warning">Anahtar Girilmedi</span>
+        </div>
+
+        <div class="field">
+          <label for="set-api-key">Gemini API Anahtarı</label>
+          <div class="input-group">
+            <input type="password" id="set-api-key" autocomplete="off" spellcheck="false" placeholder="AIza..." />
+            <button type="button" id="btn-toggle-key-vis" class="btn btn-outline btn-sm" onclick="toggleApiKeyVisibility()">Göster</button>
+          </div>
+        </div>
+
+        <div class="btn-row mb-2">
+          <button type="button" class="btn btn-accent btn-sm" onclick="saveApiKeyFromUI()">Anahtarı Kaydet</button>
+          <button type="button" id="btn-test-api" class="btn btn-primary btn-sm" onclick="testGeminiConnection()">Bağlantıyı Test Et</button>
+          <button type="button" class="btn btn-outline btn-sm" style="color:var(--danger);" onclick="deleteApiKeyFromUI()">Anahtarı Sil</button>
+        </div>
+
+        <div id="api-test-feedback" class="banner hidden" style="margin-bottom:10px;"></div>
+
+        <div class="field" style="margin-top:10px;">
+          <label for="set-model-select">Model Seçimi</label>
+          <div class="input-group">
+            <select id="set-model-select" onchange="handleModelSelectChange()">
+              <option value="gemini-2.5-flash">gemini-2.5-flash (Önerilen)</option>
+              <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+              <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+              <option value="gemini-flash-latest">gemini-flash-latest</option>
+              <option value="__custom__">Özel model adı...</option>
+            </select>
+            <button type="button" id="btn-fetch-models" class="btn btn-outline btn-sm" onclick="fetchAvailableModels()">Modelleri Getir</button>
+          </div>
+        </div>
+
+        <div id="custom-model-wrap" class="field hidden">
+          <label for="set-model-custom">Özel Model Kimliği</label>
+          <input type="text" id="set-model-custom" placeholder="Örn. gemini-2.5-flash" oninput="saveModelSetting(this.value)" />
+        </div>
+
+        <div class="banner banner-info" style="margin-bottom:0; font-size:12px;">
+          <strong>Güvenlik Notu:</strong> API anahtarınız yalnızca bu cihazın tarayıcısında (<code>localStorage</code>) saklanır; kod içine yazılmaz, GitHub'a yüklenmez ve JSON yedeklerine dahil edilmez. Public GitHub deposundaki <code>index.html</code> koduna anahtarınızı kesinlikle yapıştırmayın.
+        </div>
+
+        <details class="helper-note">
+          <summary>Anahtar nereden alınır?</summary>
+          <div class="mt-2">
+            1. <strong>aistudio.google.com</strong> adresine Google hesabınızla girin.<br />
+            2. Sol üst menüyü açıp en alttaki <strong>anahtar simgesine</strong> dokunun.<br />
+            3. <strong>Anahtar oluştur</strong> butonuna basıp oluşan <code>AIza...</code> anahtarını kopyalayın ve yukarıdaki kutuya yapıştırıp <strong>Anahtarı Kaydet</strong>'e basın.
+          </div>
+        </details>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title">Öğrenci Bilgileri</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label for="set-name">Ad Soyad</label>
+            <input type="text" id="set-name" placeholder="Emrah Kara" oninput="saveSettingsFromForm()" />
+          </div>
+          <div class="field">
+            <label for="set-matrikel">Matrikelnummer</label>
+            <input type="text" id="set-matrikel" placeholder="Öğrenci numaranız" oninput="saveSettingsFromForm()" />
+          </div>
+          <div class="field">
+            <label for="set-class">Klasse (Sınıf)</label>
+            <input type="text" id="set-class" placeholder="Örn. A1-3" oninput="saveSettingsFromForm()" />
+          </div>
+          <div class="field">
+            <label for="set-date">Prüfungsdatum (GG.AA.YYYY)</label>
+            <input type="text" id="set-date" placeholder="30.12.2026" oninput="saveSettingsFromForm()" />
+          </div>
+        </div>
+
+        <div class="muted mt-2" style="font-weight:700; color:var(--primary);">Zorunlu Giriş Konuşması Önizlemesi:</div>
+        <div id="settings-opening-preview" class="script-box"></div>
+
+        <div class="muted mt-2">
+          Otomatik dosya adı: <strong id="settings-filename-preview"></strong>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title">Varsayılan Sınav Modu</h2>
+        <div class="field">
+          <label for="set-default-mode">Açılış Modu</label>
+          <select id="set-default-mode" onchange="saveSettingsFromForm()">
+            <option value="official">Resmî Sınav Modu (Kart gizli, duraklatma kapalı)</option>
+            <option value="practice">Pratik Modu (Kart açık, rehber ve duraklatma açık)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title">Yedekleme ve Veri Yönetimi</h2>
+        <p class="muted" style="margin-top:0;">
+          Deneme geçmişiniz ve özel kartlarınız bu cihazın tarayıcısında saklanır. Başka cihaza taşımak için JSON yedeği alabilirsiniz.
+        </p>
+        <div class="btn-row mb-2">
+          <button class="btn btn-primary btn-sm" onclick="exportBackupJson()">Verileri Dışa Aktar (JSON)</button>
+          <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+            Veri İçe Aktar (JSON)
+            <input type="file" accept=".json,application/json" class="hidden" onchange="importBackupJson(event)" />
+          </label>
+        </div>
+        <button class="btn btn-outline btn-sm btn-block" style="color:var(--danger); border-color:#fca5a5;" onclick="openResetModal()">
+          Özel Değişiklikleri Sıfırla
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobil Alt Navigasyon Barı -->
+  <nav class="bottom-nav" aria-label="Mobil menü">
+    <button data-nav="exam" class="active">
+      <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+      <span>Sınav</span>
+    </button>
+    <button data-nav="cards">
+      <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="14" y2="13"/></svg>
+      <span>Kartlar</span>
+    </button>
+    <button data-nav="history">
+      <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+      <span>Geçmiş</span>
+    </button>
+    <button data-nav="settings">
+      <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Ayarlar</span>
+    </button>
+  </nav>
+
+  <!-- Kart Ekle/Düzenle Modalı -->
+  <div id="card-modal" class="modal-backdrop">
+    <div class="modal">
+      <h3 id="card-modal-title" style="margin:0 0 12px; color:var(--primary);">Yeni Kart Ekle</h3>
+      <input type="hidden" id="edit-card-id" />
+      <div class="field">
+        <label for="card-topic-input">Ana Konu Sorusu (Almanca) *</label>
+        <input type="text" id="card-topic-input" placeholder="Örn. Was machen Sie gern am Sonntag?" />
+      </div>
+      <div class="field">
+        <label>İpuçları (En fazla 3 adet, Almanca)</label>
+        <input type="text" id="card-p1" placeholder="1. İpucu (örn. Mit wem?)" class="mb-2" />
+        <input type="text" id="card-p2" placeholder="2. İpucu (örn. Wo?)" class="mb-2" />
+        <input type="text" id="card-p3" placeholder="3. İpucu (örn. Warum?)" />
+      </div>
+      <div class="field">
+        <label for="card-note-input">Not (İsteğe bağlı)</label>
+        <input type="text" id="card-note-input" placeholder="Özel hatırlatma notu" />
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-outline" onclick="closeCardModal()">İptal</button>
+        <button class="btn btn-primary" onclick="saveCardFromModal()">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Onay Modalı (alert/confirm yerine) -->
+  <div id="confirm-modal" class="modal-backdrop">
+    <div class="modal">
+      <h3 id="confirm-title" style="margin:0 0 8px; color:var(--primary);">Emin misiniz?</h3>
+      <p id="confirm-message" class="muted" style="margin:0 0 16px;"></p>
+      <div class="btn-row">
+        <button class="btn btn-outline" onclick="closeConfirmModal()">Vazgeç</button>
+        <button id="confirm-ok-btn" class="btn btn-danger">Evet, Onayla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bildirim Toast -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    /* =====================================================================
+       1. BAŞLANGIÇ VERİLERİ: 42 Doğrulanmış TAÜ A1 MA Kartı
+    ===================================================================== */
+    const DEFAULT_CARDS = [
+      { id: "K-01", source: "Modelltest", topic: "Wie ist Ihre Wohnsituation?", prompts: ["Familie?", "Wo?", "Miete?"], extraPrompt: "?" },
+      { id: "K-02", source: "Modelltest", topic: "Ihre Familie?", prompts: ["Familienstand?", "Woher?", "Berufe?"], extraPrompt: "?" },
+      { id: "K-03", source: "MA Kartları", topic: "Was machen Sie mit Ihrem Geld?", prompts: ["Kleidung?", "Sparen?", "Lebensmittel, Miete?"], extraPrompt: "?" },
+      { id: "K-04", source: "MA Kartları", topic: "Was machen Sie oft nach der Universität?", prompts: ["Lernen,...?", "Mit wem?", "Sport,...?"], extraPrompt: "?" },
+      { id: "K-05", source: "MA Kartları", topic: "Was machen Sie in Ihrer Freizeit?", prompts: ["Hobbys?", "Mit wem?", "Sport?"], extraPrompt: "?" },
+      { id: "K-06", source: "MA Kartları", topic: "Was machen Sie oft am Wochenende?", prompts: ["Freunde treffen?", "Mit wem?", "Jemanden besuchen?"], extraPrompt: "?" },
+      { id: "K-07", source: "MA Kartları", topic: "Was machen Sie in Ihren Pausen?", prompts: ["Essen, trinken...?", "Mit wem?", "Musik hören?"], extraPrompt: "?" },
+      { id: "K-08", source: "MA Kartları", topic: "Was sind Ihre Pläne für die Zukunft?", prompts: ["Wohnort?", "Familie?", "Freizeit?"], extraPrompt: "?" },
+      { id: "K-09", source: "MA Kartları", topic: "Welche Unterhaltungsmedien nutzen Sie oft?", prompts: ["Serien?", "Bücher?", "Filme?"], extraPrompt: "?" },
+      { id: "K-10", source: "MA Kartları", topic: "Welche Kleidung tragen Sie gern?", prompts: ["Farbe?", "Größe?", "Sportlich, klassisch...?"], extraPrompt: "?" },
+      { id: "K-11", source: "MA Kartları", topic: "Wie essen Sie am liebsten?", prompts: ["Im Restaurant?", "Selbst kochen?", "Zu Hause?"], extraPrompt: "?" },
+      { id: "K-12", source: "MA Kartları", topic: "Wer ist Ihr bester Freund/ Ihre beste Freundin?", prompts: ["Name?", "Aussehen?", "Charakter?"], extraPrompt: "?" },
+      { id: "K-13", source: "MA Kartları", topic: "Wie lernen Sie?", prompts: ["Buch?", "Online?", "Allein, mit Freunden...?"], extraPrompt: "?" },
+      { id: "K-14", source: "MA Kartları", topic: "Wie nutzen Sie meistens das Internet?", prompts: ["Informationen?", "Musik?", "Mails und Nachrichten?"], extraPrompt: "?" },
+      { id: "K-15", source: "MA Kartları", topic: "Welche Veranstaltungen besuchen Sie gern?", prompts: ["Festivals, Theater...?", "Wo?", "Mit wem?"], extraPrompt: "?" },
+      { id: "K-16", source: "MA Kartları", topic: "Was machen Sie am Wochenende?", prompts: ["Samstag?", "Sonntag?", "Mit wem?"], extraPrompt: "?" },
+      { id: "K-17", source: "MA Kartları", topic: "Was essen Sie gern?", prompts: ["Frühstück?", "Kochen?", "Lieblingsessen?"], extraPrompt: "?" },
+      { id: "K-18", source: "MA Kartları", topic: "Wie sieht Ihr Alltag aus?", prompts: ["Aufstehen?", "Frühstück?", "Universität?"], extraPrompt: "?" },
+      { id: "K-19", source: "MA Kartları", topic: "Erzählen Sie von Ihrer Familie.", prompts: ["Eltern?", "Geschwister?", "Wohnort?"], extraPrompt: "?" },
+      { id: "K-20", source: "MA Kartları", topic: "Wie wohnen Sie?", prompts: ["Wohnung oder Haus?", "Möbel?", "Zimmer?"], extraPrompt: "?" },
+      { id: "K-21", source: "MA Kartları", topic: "Was kaufen Sie gern ein?", prompts: ["Kleidung?", "Lebensmittel?", "Wo?"], extraPrompt: "?" },
+      { id: "K-22", source: "MA Kartları", topic: "Wie lernen Sie Deutsch?", prompts: ["Wann?", "Wo?", "Mit wem?"], extraPrompt: "?" },
+      { id: "K-23", source: "MA Kartları", topic: "Was machen Sie in den Ferien?", prompts: ["Reisen?", "Freunde?", "Familie?"], extraPrompt: "?" },
+      { id: "K-24", source: "MA Kartları", topic: "Was machen Sie für Ihre Gesundheit?", prompts: ["Sport?", "Schlafen?", "Essen?"], extraPrompt: "?" },
+      { id: "K-25", source: "MA Kartları", topic: "Wie fahren Sie zur Universität?", prompts: ["Bus oder Bahn?", "Wie lange?", "Wann?"], extraPrompt: "?" },
+      { id: "K-26", source: "MA Kartları", topic: "Wie ist Ihr Lieblingswetter?", prompts: ["Lieblingswetter?", "Jahreszeiten?", "Was machen Sie bei gutem Wetter?"], extraPrompt: "?" },
+      { id: "K-27", source: "MA Kartları", topic: "Erzählen Sie über Ihr Studium.", prompts: ["Studienfach?", "Warum dieses Fach?", "Was gefällt Ihnen?"], extraPrompt: "?" },
+      { id: "K-28", source: "MA Kartları", topic: "Wo verbringen Sie gern Ihre Freizeit?", prompts: ["In der Stadt?", "In der Natur?", "Allein oder mit anderen?"], extraPrompt: "?" },
+      { id: "K-29", source: "MA Kartları", topic: "Wann stehen Sie auf und wann schlafen Sie?", prompts: ["Früh aufstehen?", "Spät schlafen?", "Wie viel Schlaf brauchen Sie?"], extraPrompt: "?" },
+      { id: "K-30", source: "MA Kartları", topic: "Wie verbringen Sie Ihren Urlaub?", prompts: ["Urlaub am Meer?", "Städtereise?", "Mit wem?"], extraPrompt: "?" },
+      { id: "K-31", source: "MA Kartları", topic: "Was machen Sie am Abend?", prompts: ["Musik?", "Filme?", "Mit wem?"], extraPrompt: "?" },
+      { id: "K-32", source: "MA Kartları", topic: "Wo halten Sie sich gern in Ihrer Stadt auf?", prompts: ["Lieblingsort in der Stadt?", "Lieblingscafé?", "Warum?"], extraPrompt: "?" },
+      { id: "K-33", source: "MA Kartları", topic: "Mit wem verbringen Sie am liebsten Zeit?", prompts: ["Freunde?", "Was machen Sie zusammen?", "Familie?"], extraPrompt: "?" },
+      { id: "K-34", source: "MA Kartları", topic: "Was sind Ihre Pläne für die Zukunft? (2)", prompts: ["Beruf?", "Wo möchten Sie wohnen?", "Deutsch lernen?"], extraPrompt: "?" },
+      { id: "K-35", source: "MA Kartları", topic: "Wie kaufen Sie am liebsten ein?", prompts: ["Im Supermarkt?", "Auf dem Markt?", "Mit wem?"], extraPrompt: "?" },
+      { id: "K-36", source: "MA Kartları", topic: "Warum lernen Sie Deutsch?", prompts: ["Was finden Sie interessant?", "Ziele?", "Andere Sprachen?"], extraPrompt: "?" },
+      { id: "K-37", source: "MA Kartları", topic: "Erzählen Sie über Ihre Familie. (2)", prompts: ["Wo wohnen sie?", "Geschwister?", "Familie?"], extraPrompt: "?" },
+      { id: "K-38", source: "MA Kartları", topic: "Wie wohnen Sie? (2)", prompts: ["Wohnort?", "Zimmer?"], extraPrompt: "?", note: "PDF sayfa 6 kenarında bir ipucu kısmi görünüyordu; Kartlar sekmesinden düzenleyebilirsiniz." },
+      { id: "K-39", source: "MA Kartları", topic: "Wie kommen Sie zur Universität? (2)", prompts: ["Bus, Bahn?", "Wie lange?", "Auto, Fahrrad?"], extraPrompt: "?" },
+      { id: "K-40", source: "MA Kartları", topic: "Wie lernen Sie Deutsch? (2)", prompts: ["Lernen zu Hause?", "Kurs?", "Mit Freunden?"], extraPrompt: "?" },
+      { id: "K-41", source: "MA Kartları", topic: "Was machen Sie, wenn Sie krank sind?", prompts: ["Krank?", "Sport?", "Arzt?"], extraPrompt: "?" },
+      { id: "K-42", source: "MA Kartları", topic: "Wie verbringen Sie Ihre Ferien?", prompts: ["Sommerurlaub?", "Winterurlaub?", "Mit wem?"], extraPrompt: "?" }
+    ];
+
+    /* =====================================================================
+       2. DEPOLAMA ANAHTARLARI VE UYGULAMA DURUMU
+    ===================================================================== */
+    const LS_SETTINGS = "tau_a1_ma_settings_v1";
+    const LS_CARDS = "tau_a1_ma_cards_v1";
+    const LS_HISTORY = "tau_a1_ma_history_v1";
+    const LS_API_KEY = "tau_ma_gemini_api_key";
+    const LS_MODEL = "tau_ma_gemini_model";
+    const DEFAULT_MODEL = "gemini-2.5-flash";
+    const apiKey = ""; // Public GitHub Pages güvenliği için boş bırakılır
+
+    function getTodayTR() {
+      const d = new Date();
+      const dd = String(d.getDate()).padStart(2, "0");
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const yyyy = d.getFullYear();
+      return `${dd}.${mm}.${yyyy}`;
+    }
+
+    let settings = {
+      name: "Emrah Kara",
+      matrikel: "",
+      klasse: "",
+      date: getTodayTR(),
+      defaultMode: "official",
+      soundOn: true
+    };
+
+    let cards = [];
+    let history = [];
+    let currentCard = null;
+    let lastDrawnId = null;
+    let examMode = "official"; // "official" | "practice"
+    let cardsFilter = "all";
+
+    // Zamanlayıcı ve Ses Kaydı Durumu
+    let stage = "idle"; // "idle" | "prep" | "recording" | "review"
+    let timerInterval = null;
+    let timeRemaining = 60;
+    let totalStageTime = 60;
+    let mediaRecorder = null;
+    let mediaStream = null;
+    let audioChunks = [];
+    let currentAudioBlob = null;
+    let currentAudioUrl = null;
+    let currentAudioMime = "audio/webm";
+    let currentAudioDuration = 0;
+    let recordStartTime = 0;
+    let pausedTotalMs = 0;
+    let pauseStartedAt = 0;
+    let isPaused = false;
+    let lastAnalysisResult = null;
+    let audioCtx = null;
+    let analyser = null;
+    let meterRaf = null;
+    let confirmCallback = null;
+
+    /* =====================================================================
+       3. INDEXEDDB (Ses Bloblarını Kalıcı Saklamak İçin)
+    ===================================================================== */
+    const IDB_NAME = "TauA1MaAudioDB";
+    const IDB_STORE = "recordings";
+
+    function openAudioDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error("IndexedDB desteklenmiyor"));
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveAudioBlob(attemptId, blob) {
+      try {
+        const db = await openAudioDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, "readwrite");
+          tx.objectStore(IDB_STORE).put(blob, attemptId);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (err) {
+        console.warn("Ses IndexedDB'ye kaydedilemedi:", err);
+        return false;
+      }
+    }
+
+    async function getAudioBlob(attemptId) {
+      try {
+        const db = await openAudioDB();
+        return new Promise((resolve) => {
+          const tx = db.transaction(IDB_STORE, "readonly");
+          const req = tx.objectStore(IDB_STORE).get(attemptId);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch {
+        return null;
+      }
+    }
+
+    async function deleteAudioBlob(attemptId) {
+      try {
+        const db = await openAudioDB();
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).delete(attemptId);
+      } catch {}
+    }
+
+    /* =====================================================================
+       4. YARDIMCI FONKSİYONLAR
+    ===================================================================== */
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function formatMMSS(sec) {
+      const s = Math.max(0, Math.round(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+    }
+
+    function sanitizeFilePart(str, fallback) {
+      const clean = String(str || "")
+        .trim()
+        .replace(/ğ/g, "g").replace(/Ğ/g, "G")
+        .replace(/ü/g, "u").replace(/Ü/g, "U")
+        .replace(/ş/g, "s").replace(/Ş/g, "S")
+        .replace(/ı/g, "i").replace(/İ/g, "I")
+        .replace(/ö/g, "o").replace(/Ö/g, "O")
+        .replace(/ç/g, "c").replace(/Ç/g, "C")
+        .replace(/[^a-zA-Z0-9_-]+/g, "_")
+        .replace(/^_+|_+$/g, "");
+      return clean || fallback;
+    }
+
+    function getExtFromMime(mime) {
+      if (!mime) return "webm";
+      if (mime.includes("mp4") || mime.includes("m4a")) return "m4a";
+      if (mime.includes("mpeg") || mime.includes("mp3")) return "mp3";
+      if (mime.includes("ogg")) return "ogg";
+      if (mime.includes("wav")) return "wav";
+      return "webm";
+    }
+
+    function buildOfficialFilename(cardId, mime) {
+      const k = sanitizeFilePart(cardId || "K-01", "K-01");
+      const n = sanitizeFilePart(settings.name, "Ogrenci");
+      const m = sanitizeFilePart(settings.matrikel, "MatrikelNr");
+      const ext = getExtFromMime(mime);
+      return `${k}_${n}_${m}.${ext}`;
+    }
+
+    function buildOpeningScript(cardId) {
+      const name = settings.name || "[Ad]";
+      const mat = settings.matrikel || "[Matrikelnummer]";
+      const dt = settings.date || getTodayTR();
+      const cls = settings.klasse || "[Klasse]";
+      const cid = cardId || "[Kartennummer]";
+      return `Mein Name ist ${name}. Meine Matrikelnummer ist ${mat}. Heute ist der ${dt}. Ich bin in der Klasse ${cls}. Meine Kartennummer ist ${cid}.`;
+    }
+
+    function playBeep(freq = 660, duration = 0.14) {
+      if (!settings.soundOn) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch {}
+    }
+
+    /* =====================================================================
+       5. YÜKLEME / KAYDETME
+    ===================================================================== */
+    function loadAllData() {
+      try {
+        const s = JSON.parse(localStorage.getItem(LS_SETTINGS));
+        if (s && typeof s === "object") {
+          settings = { ...settings, ...s };
+          if (!settings.date) settings.date = getTodayTR();
+        }
+      } catch {}
+
+      try {
+        const c = JSON.parse(localStorage.getItem(LS_CARDS));
+        if (Array.isArray(c) && c.length > 0) {
+          cards = c;
+        } else {
+          cards = DEFAULT_CARDS.map(x => ({ ...x, prompts: [...x.prompts] }));
+        }
+      } catch {
+        cards = DEFAULT_CARDS.map(x => ({ ...x, prompts: [...x.prompts] }));
+      }
+
+      try {
+        const h = JSON.parse(localStorage.getItem(LS_HISTORY));
+        history = Array.isArray(h) ? h : [];
+      } catch {
+        history = [];
+      }
+
+      examMode = settings.defaultMode || "official";
+      currentCard = cards[0] || DEFAULT_CARDS[0];
+      lastDrawnId = currentCard.id;
+    }
+
+    function persistSettings() {
+      localStorage.setItem(LS_SETTINGS, JSON.stringify(settings));
+    }
+    function persistCards() {
+      localStorage.setItem(LS_CARDS, JSON.stringify(cards));
+    }
+    function persistHistory() {
+      localStorage.setItem(LS_HISTORY, JSON.stringify(history));
+    }
+
+    /* =====================================================================
+       6. NAVİGASYON
+    ===================================================================== */
+    function switchView(viewName) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById(`view-${viewName}`).classList.add("active");
+      document.querySelectorAll("[data-nav]").forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("data-nav") === viewName);
+      });
+      if (viewName === "cards") renderCardsList();
+      if (viewName === "history") renderHistory();
+      if (viewName === "settings") syncSettingsUI();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.querySelectorAll("[data-nav]").forEach(btn => {
+      btn.addEventListener("click", () => switchView(btn.getAttribute("data-nav")));
+    });
+
+    document.getElementById("student-chip").addEventListener("click", () => {
+      const detail = document.getElementById("student-chip-detail");
+      const arrow = document.getElementById("student-chip-arrow");
+      detail.classList.toggle("hidden");
+      arrow.textContent = detail.classList.contains("hidden") ? "▼" : "▲";
+    });
+
+    /* =====================================================================
+       7. SINAV EKRANI VE KART ÇİZİMİ
+    ===================================================================== */
+    function setExamMode(mode) {
+      if (stage === "prep" || stage === "recording") {
+        showToast("Sınav devam ederken mod değiştirilemez.");
+        return;
+      }
+      examMode = mode;
+      document.getElementById("mode-official").classList.toggle("active", mode === "official");
+      document.getElementById("mode-practice").classList.toggle("active", mode === "practice");
+      renderCurrentCard();
+      updatePauseButtonState();
+    }
+
+    function toggleSound() {
+      settings.soundOn = !settings.soundOn;
+      persistSettings();
+      document.getElementById("btn-sound-toggle").textContent = `Sesli Uyarı: ${settings.soundOn ? "Açık" : "Kapalı"}`;
+    }
+
+    function updateOpeningPreviews() {
+      const cid = currentCard ? currentCard.id : "K-01";
+      const script = buildOpeningScript(cid);
+      const fname = buildOfficialFilename(cid, currentAudioMime);
+      document.getElementById("student-chip-text").textContent = `Ad: ${settings.name || "—"} • Kart: ${cid}`;
+      document.getElementById("quick-opening-preview").textContent = script;
+      document.getElementById("settings-opening-preview").textContent = script;
+      document.getElementById("settings-filename-preview").textContent = fname;
+      document.getElementById("practice-speaking-script").textContent = script;
+      const revName = document.getElementById("review-filename-preview");
+      if (revName) revName.textContent = fname;
+    }
+
+    function renderCurrentCard() {
+      if (!currentCard) return;
+      document.getElementById("card-badge-id").textContent = currentCard.id;
+      document.getElementById("card-badge-source").textContent = currentCard.source;
+
+      const hideCard = (examMode === "official" && stage === "idle");
+      document.getElementById("ma-card-hidden").classList.toggle("hidden", !hideCard);
+      document.getElementById("ma-card-content").classList.toggle("hidden", hideCard);
+
+      const grid = document.getElementById("ma-card-content");
+      const p = currentCard.prompts || [];
+      const topLeft = p[0] ? `<div class="ma-corner">${escapeHtml(p[0])}</div>` : `<div class="ma-corner" style="opacity:0.4">—</div>`;
+      const topRight = p[1] ? `<div class="ma-corner">${escapeHtml(p[1])}</div>` : `<div class="ma-corner" style="opacity:0.4">—</div>`;
+      const botLeft = p[2] ? `<div class="ma-corner">${escapeHtml(p[2])}</div>` : `<div class="ma-corner" style="opacity:0.4">—</div>`;
+
+      grid.innerHTML = `
+        ${topLeft}
+        ${topRight}
+        <div class="ma-center">${escapeHtml(currentCard.topic)}</div>
+        ${botLeft}
+        <div class="ma-corner extra-q" title="Ekstra nokta" onclick="toggleExtraTip()">?</div>
+      `;
+
+      const noteBox = document.getElementById("card-note-box");
+      if (currentCard.note && !hideCard) {
+        noteBox.textContent = "Not: " + currentCard.note;
+        noteBox.classList.remove("hidden");
+      } else {
+        noteBox.classList.add("hidden");
+      }
+
+      document.getElementById("btn-draw-card").disabled = (examMode === "official" && (stage === "prep" || stage === "recording"));
+      updateOpeningPreviews();
+    }
+
+    function toggleExtraTip() {
+      document.getElementById("extra-tip-banner").classList.toggle("hidden");
+    }
+
+    function getCardStats(cardId) {
+      const list = history.filter(h => h.cardId === cardId);
+      const count = list.length;
+      const best = count ? Math.max(...list.map(h => h.scores?.total ?? 0)) : null;
+      return { count, best };
+    }
+
+    function drawRandomCard() {
+      if (examMode === "official" && (stage === "prep" || stage === "recording")) {
+        showToast("Resmî sınavda süre işlerken kart değiştirilemez.");
+        return;
+      }
+      const filterVal = document.getElementById("exam-filter").value;
+      const weakOnly = document.getElementById("chk-weak-only").checked;
+
+      let pool = cards.filter(c => {
+        if (filterVal !== "all" && c.source !== filterVal) return false;
+        if (weakOnly) {
+          const st = getCardStats(c.id);
+          return st.count === 0 || (st.best !== null && st.best < 14);
+        }
+        return true;
+      });
+
+      if (pool.length === 0) {
+        showToast("Filtreye uygun kart bulunamadı.");
+        return;
+      }
+
+      if (pool.length > 1) {
+        pool = pool.filter(c => c.id !== lastDrawnId);
+      }
+
+      currentCard = pool[Math.floor(Math.random() * pool.length)];
+      lastDrawnId = currentCard.id;
+      document.getElementById("extra-tip-banner").classList.add("hidden");
+      renderCurrentCard();
+      showToast(`Kart seçildi: ${currentCard.id}`);
+    }
+
+    function drawAndReset() {
+      cancelActiveSession();
+      document.getElementById("stage-review-panel").classList.add("hidden");
+      document.getElementById("analysis-result-container").classList.add("hidden");
+      document.getElementById("analysis-error").classList.add("hidden");
+      drawRandomCard();
+    }
+
+    function updateTimerVisual(remaining, total, isRecording) {
+      const ring = document.getElementById("timer-ring");
+      const circumference = 2 * Math.PI * 52;
+      const ratio = total > 0 ? Math.max(0, remaining / total) : 0;
+      ring.style.strokeDashoffset = String(circumference * (1 - ratio));
+
+      const digits = document.getElementById("timer-digits");
+      digits.textContent = formatMMSS(remaining);
+
+      if (remaining <= 10) {
+        ring.style.stroke = "#d97706";
+        digits.style.color = "#d97706";
+      } else if (isRecording) {
+        ring.style.stroke = "#dc2626";
+        digits.style.color = "#dc2626";
+      } else {
+        ring.style.stroke = "#0d9488";
+        digits.style.color = "#0f3d5e";
+      }
+    }
+
+    /* =====================================================================
+       8. AŞAMA 1 (HAZIRLIK) & AŞAMA 2 (KONUŞMA / KAYIT)
+    ===================================================================== */
+    function startPreparation() {
+      if (!currentCard) return;
+      clearInterval(timerInterval);
+      stopMicMeter();
+      document.getElementById("mic-error-banner").classList.add("hidden");
+      document.getElementById("stage-review-panel").classList.add("hidden");
+      document.getElementById("analysis-result-container").classList.add("hidden");
+      document.getElementById("analysis-error").classList.add("hidden");
+
+      stage = "prep";
+      totalStageTime = 60;
+      timeRemaining = 60;
+
+      renderCurrentCard();
+
+      document.getElementById("stage-timer-panel").classList.remove("hidden");
+      document.getElementById("prep-warning-banner").classList.remove("hidden");
+      document.getElementById("prep-controls").classList.remove("hidden");
+      document.getElementById("record-controls").classList.add("hidden");
+      document.getElementById("mic-meter-area").classList.add("hidden");
+      document.getElementById("opening-checklist").classList.add("hidden");
+      document.getElementById("practice-speaking-script").classList.add("hidden");
+
+      document.getElementById("stage-status-label").innerHTML = "Lese- und Vorbereitungszeit";
+      document.getElementById("timer-sub").textContent = "HAZIRLIK";
+      updateTimerVisual(timeRemaining, totalStageTime, false);
+      playBeep(520, 0.15);
+
+      timerInterval = setInterval(() => {
+        timeRemaining--;
+        if (timeRemaining === 10) playBeep(740, 0.12);
+        updateTimerVisual(timeRemaining, totalStageTime, false);
+        if (timeRemaining <= 0) {
+          clearInterval(timerInterval);
+          playBeep(880, 0.25);
+          startRecordingPhase();
+        }
+      }, 1000);
+    }
+
+    function skipPrepToRecord() {
+      clearInterval(timerInterval);
+      startRecordingPhase();
+    }
+
+    function pickSupportedMimeType() {
+      const types = [
+        "audio/webm;codecs=opus",
+        "audio/webm",
+        "audio/mp4",
+        "audio/ogg;codecs=opus"
+      ];
+      if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return "";
+      for (const t of types) {
+        if (MediaRecorder.isTypeSupported(t)) return t;
+      }
+      return "";
+    }
+
+    function updatePauseButtonState() {
+      const btn = document.getElementById("btn-pause-rec");
+      if (examMode === "official") {
+        btn.disabled = true;
+        btn.title = "Sınavda kayıt duraklatılamaz";
+        btn.textContent = "Duraklat (Kapalı)";
+      } else {
+        btn.disabled = false;
+        btn.title = "";
+        btn.textContent = isPaused ? "Devam Et" : "Duraklat";
+      }
+    }
+
+    async function startRecordingPhase() {
+      document.getElementById("mic-error-banner").classList.add("hidden");
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        document.getElementById("mic-error-banner").classList.remove("hidden");
+        stage = "idle";
+        renderCurrentCard();
+        document.getElementById("stage-timer-panel").classList.add("hidden");
+        return;
+      }
+
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      } catch (err) {
+        document.getElementById("mic-error-banner").classList.remove("hidden");
+        stage = "idle";
+        renderCurrentCard();
+        document.getElementById("stage-timer-panel").classList.add("hidden");
+        return;
+      }
+
+      const mime = pickSupportedMimeType();
+      try {
+        mediaRecorder = mime ? new MediaRecorder(mediaStream, { mimeType: mime }) : new MediaRecorder(mediaStream);
+      } catch {
+        mediaRecorder = new MediaRecorder(mediaStream);
+      }
+
+      currentAudioMime = mediaRecorder.mimeType || mime || "audio/webm";
+      audioChunks = [];
+      isPaused = false;
+      pausedTotalMs = 0;
+      recordStartTime = Date.now();
+
+      mediaRecorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) audioChunks.push(e.data);
+      };
+
+      mediaRecorder.onstop = () => {
+        stopMicMeter();
+        if (mediaStream) {
+          mediaStream.getTracks().forEach(t => t.stop());
+          mediaStream = null;
+        }
+        const blob = new Blob(audioChunks, { type: currentAudioMime });
+        currentAudioBlob = blob;
+        const elapsedSec = Math.max(1, Math.round((Date.now() - recordStartTime - pausedTotalMs) / 1000));
+        currentAudioDuration = elapsedSec;
+        showReviewStage(blob, currentAudioMime, elapsedSec);
+      };
+
+      mediaRecorder.start(250);
+      startMicMeter(mediaStream);
+
+      stage = "recording";
+      totalStageTime = 75;
+      timeRemaining = 75;
+
+      document.getElementById("stage-timer-panel").classList.remove("hidden");
+      document.getElementById("prep-warning-banner").classList.add("hidden");
+      document.getElementById("prep-controls").classList.add("hidden");
+      document.getElementById("record-controls").classList.remove("hidden");
+      document.getElementById("mic-meter-area").classList.remove("hidden");
+      document.getElementById("opening-checklist").classList.remove("hidden");
+      document.querySelectorAll("#opening-checklist .check-pill").forEach(p => p.classList.remove("done"));
+      document.getElementById("practice-speaking-script").classList.toggle("hidden", examMode !== "practice");
+
+      document.getElementById("stage-status-label").innerHTML = '<span class="rec-dot"></span>Sprechzeit (Kayıtta)';
+      document.getElementById("timer-sub").textContent = "KONUŞMA";
+      updatePauseButtonState();
+      updateTimerVisual(timeRemaining, totalStageTime, true);
+
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (isPaused) return;
+        timeRemaining--;
+        if (timeRemaining === 10) playBeep(740, 0.12);
+        updateTimerVisual(timeRemaining, totalStageTime, true);
+        if (timeRemaining <= 0) {
+          playBeep(440, 0.3);
+          stopRecording();
+        }
+      }, 1000);
+    }
+
+    function togglePauseRecording() {
+      if (examMode === "official" || !mediaRecorder) return;
+      if (!isPaused && mediaRecorder.state === "recording") {
+        mediaRecorder.pause();
+        isPaused = true;
+        pauseStartedAt = Date.now();
+        document.getElementById("stage-status-label").textContent = "Duraklatıldı";
+      } else if (isPaused && mediaRecorder.state === "paused") {
+        mediaRecorder.resume();
+        isPaused = false;
+        pausedTotalMs += (Date.now() - pauseStartedAt);
+        document.getElementById("stage-status-label").innerHTML = '<span class="rec-dot"></span>Sprechzeit (Kayıtta)';
+      }
+      updatePauseButtonState();
+    }
+
+    function stopRecording() {
+      clearInterval(timerInterval);
+      if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        mediaRecorder.stop();
+      }
+    }
+
+    function cancelActiveSession() {
+      clearInterval(timerInterval);
+      stopMicMeter();
+      if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        mediaRecorder.onstop = null;
+        mediaRecorder.stop();
+      }
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(t => t.stop());
+        mediaStream = null;
+      }
+      stage = "idle";
+      document.getElementById("stage-timer-panel").classList.add("hidden");
+      renderCurrentCard();
+    }
+
+    function startMicMeter(stream) {
+      try {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const src = audioCtx.createMediaStreamSource(stream);
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 256;
+        src.connect(analyser);
+        const data = new Uint8Array(analyser.frequencyBinCount);
+        const bar = document.getElementById("meter-bar");
+        const loop = () => {
+          if (!analyser) return;
+          analyser.getByteFrequencyData(data);
+          let sum = 0;
+          for (let i = 0; i < data.length; i++) sum += data[i];
+          const avg = sum / data.length;
+          bar.style.width = `${Math.min(100, Math.round(avg * 2.2))}%`;
+          meterRaf = requestAnimationFrame(loop);
+        };
+        loop();
+      } catch {}
+    }
+
+    function stopMicMeter() {
+      if (meterRaf) cancelAnimationFrame(meterRaf);
+      meterRaf = null;
+      analyser = null;
+      if (audioCtx) {
+        audioCtx.close().catch(() => {});
+        audioCtx = null;
+      }
+      const bar = document.getElementById("meter-bar");
+      if (bar) bar.style.width = "0%";
+    }
+
+    /* =====================================================================
+       9. AŞAMA 3 (İNCELEME, YÜKLEME, İNDİRME)
+    ===================================================================== */
+    function showReviewStage(blob, mime, durationSec) {
+      stage = "review";
+      document.getElementById("stage-timer-panel").classList.add("hidden");
+      document.getElementById("stage-review-panel").classList.remove("hidden");
+
+      if (currentAudioUrl) URL.revokeObjectURL(currentAudioUrl);
+      currentAudioUrl = URL.createObjectURL(blob);
+      const player = document.getElementById("review-audio-player");
+      player.src = currentAudioUrl;
+
+      document.getElementById("review-duration-badge").textContent = `${formatMMSS(durationSec)} / 01:15`;
+      document.getElementById("review-filename-preview").textContent = buildOfficialFilename(currentCard.id, mime);
+      renderCurrentCard();
+    }
+
+    function handleUploadedAudio(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      currentAudioBlob = file;
+      currentAudioMime = file.type || "audio/mp4";
+      const url = URL.createObjectURL(file);
+      const tempAudio = new Audio(url);
+      tempAudio.addEventListener("loadedmetadata", () => {
+        currentAudioDuration = isFinite(tempAudio.duration) ? Math.round(tempAudio.duration) : 0;
+        showReviewStage(file, currentAudioMime, currentAudioDuration);
+      });
+      tempAudio.addEventListener("error", () => {
+        currentAudioDuration = 0;
+        showReviewStage(file, currentAudioMime, 0);
+      });
+      event.target.value = "";
+      showToast("Ses dosyası yüklendi!");
+    }
+
+    function downloadCurrentRecording() {
+      if (!currentAudioBlob) return;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(currentAudioBlob);
+      a.download = buildOfficialFilename(currentCard.id, currentAudioMime);
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast("Kayıt indirildi.");
+    }
+
+    function retrySameCard() {
+      document.getElementById("stage-review-panel").classList.add("hidden");
+      document.getElementById("analysis-result-container").classList.add("hidden");
+      startPreparation();
+    }
+
+    /* =====================================================================
+       10. GEMINI API ANAHTARI, MODEL SEÇİMİ VE 20 PUANLIK DEĞERLENDİRME
+    ===================================================================== */
+    function getActiveApiKey() {
+      const saved = (localStorage.getItem(LS_API_KEY) || "").trim();
+      if (saved) return saved;
+      return (apiKey || "").trim();
+    }
+
+    function getSelectedModel() {
+      const m = (localStorage.getItem(LS_MODEL) || "").trim();
+      return m || DEFAULT_MODEL;
+    }
+
+    function maskApiKey(key) {
+      if (!key) return "";
+      if (key.length <= 10) return "****";
+      return `${key.slice(0, 4)}...${key.slice(-4)}`;
+    }
+
+    function normalizeAudioMime(mime) {
+      const raw = String(mime || "").split(";")[0].trim().toLowerCase();
+      if (raw === "audio/x-m4a" || raw === "audio/m4a") return "audio/mp4";
+      return raw || "audio/webm";
+    }
+
+    function translateApiError(status, bodyText) {
+      if (status === 400) return "Geçersiz API anahtarı, istek veya ses formatı (400).";
+      if (status === 403) return "Erişim reddedildi (403 PERMISSION_DENIED) — API anahtarı girilmemiş, geçersiz veya API/alan adı kısıtlaması var.";
+      if (status === 404) return "Seçilen model bulunamadı (404) — Ayarlar → Modelleri Getir butonundan güncel bir model seçin.";
+      if (status === 429) return "İstek kotası aşıldı (429) — biraz bekleyip tekrar deneyin.";
+      return `API Hatası (${status}): ${(bodyText || "").slice(0, 140)}`;
+    }
+
+    function focusApiKeySetting() {
+      switchView("settings");
+      setTimeout(() => {
+        const input = document.getElementById("set-api-key");
+        if (input) {
+          input.scrollIntoView({ behavior: "smooth", block: "center" });
+          input.focus();
+        }
+      }, 150);
+    }
+
+    function updateApiStatusUI() {
+      const badge = document.getElementById("api-status-badge");
+      const keyInput = document.getElementById("set-api-key");
+      const savedKey = (localStorage.getItem(LS_API_KEY) || "").trim();
+
+      if (savedKey) {
+        badge.textContent = `Anahtar Kayıtlı (${maskApiKey(savedKey)})`;
+        badge.className = "badge badge-success";
+        if (keyInput && !keyInput.value) keyInput.value = savedKey;
+      } else if ((apiKey || "").trim()) {
+        badge.textContent = "Çalışma Ortamı Anahtarı Aktif";
+        badge.className = "badge badge-teal";
+      } else {
+        badge.textContent = "Anahtar Girilmedi";
+        badge.className = "badge badge-warning";
+      }
+
+      const sel = document.getElementById("set-model-select");
+      const customWrap = document.getElementById("custom-model-wrap");
+      const customInput = document.getElementById("set-model-custom");
+      const currentModel = getSelectedModel();
+      if (sel) {
+        const hasOption = Array.from(sel.options).some(o => o.value === currentModel);
+        if (hasOption) {
+          sel.value = currentModel;
+          customWrap.classList.add("hidden");
+        } else {
+          sel.value = "__custom__";
+          customWrap.classList.remove("hidden");
+          customInput.value = currentModel;
+        }
+      }
+    }
+
+    function toggleApiKeyVisibility() {
+      const input = document.getElementById("set-api-key");
+      const btn = document.getElementById("btn-toggle-key-vis");
+      if (input.type === "password") {
+        input.type = "text";
+        btn.textContent = "Gizle";
+      } else {
+        input.type = "password";
+        btn.textContent = "Göster";
+      }
+    }
+
+    function saveApiKeyFromUI() {
+      const val = (document.getElementById("set-api-key").value || "").trim();
+      if (!val) {
+        showToast("Lütfen geçerli bir API anahtarı girin.");
+        return;
+      }
+      localStorage.setItem(LS_API_KEY, val);
+      updateApiStatusUI();
+      document.getElementById("analysis-missing-key").classList.add("hidden");
+      showToast("API anahtarı bu cihaza kaydedildi!");
+    }
+
+    function deleteApiKeyFromUI() {
+      localStorage.removeItem(LS_API_KEY);
+      document.getElementById("set-api-key").value = "";
+      document.getElementById("api-test-feedback").classList.add("hidden");
+      updateApiStatusUI();
+      showToast("API anahtarı silindi.");
+    }
+
+    function handleModelSelectChange() {
+      const sel = document.getElementById("set-model-select");
+      const customWrap = document.getElementById("custom-model-wrap");
+      if (sel.value === "__custom__") {
+        customWrap.classList.remove("hidden");
+        const customVal = (document.getElementById("set-model-custom").value || "").trim();
+        if (customVal) saveModelSetting(customVal);
+      } else {
+        customWrap.classList.add("hidden");
+        saveModelSetting(sel.value);
+      }
+    }
+
+    function saveModelSetting(modelName) {
+      const clean = String(modelName || "").trim();
+      if (clean) {
+        localStorage.setItem(LS_MODEL, clean);
+        showToast(`Model seçildi: ${clean}`);
+      }
+    }
+
+    async function fetchAvailableModels() {
+      const activeKey = getActiveApiKey();
+      const fb = document.getElementById("api-test-feedback");
+      if (!activeKey) {
+        fb.className = "banner banner-warning";
+        fb.textContent = "Modelleri getirmek için önce API anahtarınızı girip kaydedin.";
+        fb.classList.remove("hidden");
+        return;
+      }
+
+      const btn = document.getElementById("btn-fetch-models");
+      btn.disabled = true;
+      btn.textContent = "Yükleniyor...";
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(activeKey)}`);
+        if (!res.ok) {
+          const txt = await res.text().catch(() => "");
+          throw new Error(translateApiError(res.status, txt));
+        }
+        const data = await res.json();
+        const list = (data.models || [])
+          .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+          .map(m => String(m.name || "").replace(/^models\//, ""))
+          .filter(Boolean);
+
+        if (list.length === 0) throw new Error("generateContent destekleyen model bulunamadı.");
+
+        const sel = document.getElementById("set-model-select");
+        const prev = getSelectedModel();
+        sel.innerHTML = list.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join("")
+          + `<option value="__custom__">Özel model adı...</option>`;
+        sel.value = list.includes(prev) ? prev : list[0];
+        localStorage.setItem(LS_MODEL, sel.value);
+
+        fb.className = "banner banner-info";
+        fb.textContent = `${list.length} kullanılabilir model getirildi.`;
+        fb.classList.remove("hidden");
+      } catch (err) {
+        fb.className = "banner banner-danger";
+        fb.textContent = err.message || "Ağ hatası: İnternet bağlantınızı veya tarayıcı engelleyicilerinizi kontrol edin.";
+        fb.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Modelleri Getir";
+      }
+    }
+
+    async function testGeminiConnection() {
+      const activeKey = getActiveApiKey();
+      const fb = document.getElementById("api-test-feedback");
+      if (!activeKey) {
+        fb.className = "banner banner-warning";
+        fb.textContent = "Test etmek için önce API anahtarınızı girip kaydedin.";
+        fb.classList.remove("hidden");
+        return;
+      }
+
+      const model = getSelectedModel();
+      const btn = document.getElementById("btn-test-api");
+      btn.disabled = true;
+      btn.textContent = "Test ediliyor...";
+      fb.classList.add("hidden");
+      const started = Date.now();
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(activeKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts: [{ text: "Antworte nur mit OK." }] }] })
+        });
+        if (!res.ok) {
+          const txt = await res.text().catch(() => "");
+          throw new Error(translateApiError(res.status, txt));
+        }
+        const ms = Date.now() - started;
+        fb.className = "banner banner-info";
+        fb.innerHTML = `<strong>Bağlantı başarılı!</strong> Model: <code>${escapeHtml(model)}</code> • Yanıt süresi: ${ms} ms`;
+        fb.classList.remove("hidden");
+      } catch (err) {
+        fb.className = "banner banner-danger";
+        fb.textContent = err.message || "Ağ/CORS hatası: İnternet bağlantınızı veya tarayıcı engelleyicilerinizi kontrol edin.";
+        fb.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Bağlantıyı Test Et";
+      }
+    }
+
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const res = String(reader.result || "");
+          resolve(res.split(",")[1] || "");
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function callGeminiWithBackoff(payload, retries = 3) {
+      const activeKey = getActiveApiKey();
+      const selectedModel = getSelectedModel();
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(selectedModel)}:generateContent?key=${encodeURIComponent(activeKey)}`;
+      let delay = 1000;
+      for (let i = 0; i <= retries; i++) {
+        let res;
+        try {
+          res = await fetch(apiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+        } catch {
+          throw new Error("Ağ veya CORS hatası: İnternet bağlantınızı veya tarayıcı engelleyicilerinizi kontrol edin.");
+        }
+        if (res.ok) return res.json();
+        if (res.status === 429 || res.status >= 500) {
+          if (i < retries) {
+            await new Promise(r => setTimeout(r, delay));
+            delay *= 2;
+            continue;
+          }
+        }
+        const errText = await res.text().catch(() => "");
+        throw new Error(translateApiError(res.status, errText));
+      }
+    }
+
+    async function analyzeCurrentRecording() {
+      if (!currentAudioBlob || !currentCard) {
+        showToast("Önce bir kayıt yapın veya ses dosyası yükleyin.");
+        return;
+      }
+
+      const missingKeyBox = document.getElementById("analysis-missing-key");
+      if (!getActiveApiKey()) {
+        missingKeyBox.classList.remove("hidden");
+        missingKeyBox.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+      missingKeyBox.classList.add("hidden");
+
+      const loading = document.getElementById("analysis-loading");
+      const errBox = document.getElementById("analysis-error");
+      const resBox = document.getElementById("analysis-result-container");
+      const btn = document.getElementById("btn-analyze");
+
+      errBox.classList.add("hidden");
+      resBox.classList.add("hidden");
+      loading.classList.remove("hidden");
+      btn.disabled = true;
+
+      try {
+        const base64Data = await blobToBase64(currentAudioBlob);
+        const cleanMime = normalizeAudioMime(currentAudioMime);
+        const promptsList = (currentCard.prompts || []).join(", ");
+
+        const promptText = `
+Sen Türk-Alman Üniversitesi (TAÜ) Yabancı Diller Yüksekokulu'nda görevli, deneyimli ve yapıcı bir A1 Almanca sınav değerlendiricisisin.
+Öğrencinin yüklediği ses kaydını dikkatle dinle ve A1 Mündlicher Ausdruck (MA) sınavına göre değerlendir.
+
+KART BİLGİLERİ:
+- Kartennummer: ${currentCard.id}
+- Ana Konu Sorusu: ${currentCard.topic}
+- Karttaki Görünür İpuçları: ${promptsList}
+- Ekstra Nokta Kuralı (?): Öğrenci bu soruyu doğrudan söylemeden konuyla ilgili ek bir bilgi daha eklemeli.
+
+BEKLENEN AÇILIŞ BİLGİLERİ:
+- Ad Soyad: ${settings.name || "(belirtilmedi)"}
+- Matrikelnummer: ${settings.matrikel || "(belirtilmedi)"}
+- Prüfungsdatum: ${settings.date || "(belirtilmedi)"}
+- Klasse: ${settings.klasse || "(belirtilmedi)"}
+- Kartennummer: ${currentCard.id}
+
+KAYIT SÜRESİ: ${currentAudioDuration} saniye (Hedef konuşma süresi: 75 saniye / 1 dk 15 sn).
+
+GÖREVİN:
+1. transcript: Öğrencinin gerçekten söylediği Almanca cümleleri kelimesi kelimesine (dilbilgisi hatalarını ve tereddütleri DÜZELTMEDEN) yaz.
+2. scores: Toplam 20 puan üzerinden puanla:
+   - opening (0-2): Ad, Matrikelnummer, Tarih, Sınıf, Kartennummer bilgilerini söyleme.
+   - taskCompletion (0-8): Tüm görünür ipuçlarını ve "?" ekstra bilgisini karşılama.
+   - grammarVocab (0-5): A1 düzeyinde dilbilgisi ve kelime doğruluğu.
+   - fluencyPronunciation (0-5): Akıcılık, telaffuz ve süre kullanımı.
+   - total (0-20): Toplam puan.
+3. openingChecks: 5 açılış öğesi için found (true/false) ve heard (duyulan ifade).
+4. taskChecks: Karttaki her görünür ipucu + "Ekstra Bilgi (?)" için status ("tam" | "kısmi" | "eksik") ve kısa Türkçe comment.
+5. errors: Önemli hatalar listesi (original, corrected, explanationTr).
+6. modelAnswerDe: 60-70 saniyede söylenebilecek, tam açılış cümleli, tüm ipuçlarını ve doğal bir ekstra detayı içeren gerçekçi bir A1 Almanca model cevap.
+7. modelAnswerTr: Model cevabın kısa Türkçe özeti.
+8. timingFeedback: ${currentAudioDuration} saniyelik sürenin 1:15 hedefine göre Türkçe değerlendirmesi.
+9. coachingTips: Bir sonraki deneme için 2-3 somut Türkçe öneri.
+        `.trim();
+
+        const payload = {
+          contents: [
+            {
+              role: "user",
+              parts: [
+                { text: promptText },
+                {
+                  inlineData: {
+                    mimeType: cleanMime,
+                    data: base64Data
+                  }
+                }
+              ]
+            }
+          ],
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: "OBJECT",
+              properties: {
+                transcript: { type: "STRING" },
+                scores: {
+                  type: "OBJECT",
+                  properties: {
+                    opening: { type: "NUMBER" },
+                    taskCompletion: { type: "NUMBER" },
+                    grammarVocab: { type: "NUMBER" },
+                    fluencyPronunciation: { type: "NUMBER" },
+                    total: { type: "NUMBER" }
+                  }
+                },
+                openingChecks: {
+                  type: "ARRAY",
+                  items: {
+                    type: "OBJECT",
+                    properties: {
+                      item: { type: "STRING" },
+                      found: { type: "BOOLEAN" },
+                      heard: { type: "STRING" }
+                    }
+                  }
+                },
+                taskChecks: {
+                  type: "ARRAY",
+                  items: {
+                    type: "OBJECT",
+                    properties: {
+                      prompt: { type: "STRING" },
+                      status: { type: "STRING" },
+                      comment: { type: "STRING" }
+                    }
+                  }
+                },
+                errors: {
+                  type: "ARRAY",
+                  items: {
+                    type: "OBJECT",
+                    properties: {
+                      original: { type: "STRING" },
+                      corrected: { type: "STRING" },
+                      explanationTr: { type: "STRING" }
+                    }
+                  }
+                },
+                modelAnswerDe: { type: "STRING" },
+                modelAnswerTr: { type: "STRING" },
+                timingFeedback: { type: "STRING" },
+                coachingTips: { type: "ARRAY", items: { type: "STRING" } }
+              }
+            }
+          }
+        };
+
+        const apiRes = await callGeminiWithBackoff(payload);
+        const rawText = apiRes?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) throw new Error("Gemini'den boş yanıt döndü.");
+
+        const cleanedText = rawText.replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/i, "").trim();
+        let parsed;
+        try {
+          parsed = JSON.parse(cleanedText);
+        } catch {
+          parsed = { transcript: rawText, rawFallback: true };
+        }
+
+        lastAnalysisResult = parsed;
+
+        const attemptId = `att_${Date.now()}`;
+        const attempt = {
+          id: attemptId,
+          createdAt: new Date().toISOString(),
+          cardId: currentCard.id,
+          cardTopic: currentCard.topic,
+          duration: currentAudioDuration,
+          mimeType: cleanMime,
+          modelUsed: getSelectedModel(),
+          ...parsed
+        };
+
+        history.unshift(attempt);
+        persistHistory();
+        await saveAudioBlob(attemptId, currentAudioBlob);
+
+        renderAnalysisResult(attempt, resBox);
+        resBox.classList.remove("hidden");
+        resBox.scrollIntoView({ behavior: "smooth", block: "start" });
+        showToast("Analiz tamamlandı ve geçmişe kaydedildi!");
+      } catch (err) {
+        errBox.textContent = `Analiz sırasında bir hata oluştu: ${err.message}. Ses kaydınız güvende, tekrar deneyebilir veya indirip saklayabilirsiniz.`;
+        errBox.classList.remove("hidden");
+      } finally {
+        loading.classList.add("hidden");
+        btn.disabled = false;
+      }
+    }
+
+    function renderAnalysisHtml(data) {
+      if (data.rawFallback) {
+        return `<div class="panel"><h3 class="panel-title">Analiz Yanıtı</h3><p style="white-space:pre-wrap;">${escapeHtml(data.transcript)}</p></div>`;
+      }
+
+      const sc = data.scores || { opening: 0, taskCompletion: 0, grammarVocab: 0, fluencyPronunciation: 0, total: 0 };
+      const openingHtml = (data.openingChecks || []).map(o => `
+        <div class="check-row">
+          <div><strong>${escapeHtml(o.item)}</strong><div class="muted" style="font-size:12px;">${escapeHtml(o.heard || "—")}</div></div>
+          <span class="badge ${o.found ? "badge-success" : "badge-danger"}">${o.found ? "Tamam" : "Eksik"}</span>
+        </div>
+      `).join("");
+
+      const taskHtml = (data.taskChecks || []).map(t => {
+        const cls = t.status === "tam" ? "badge-success" : (t.status === "kısmi" ? "badge-warning" : "badge-danger");
+        return `
+          <div class="check-row">
+            <div><strong>${escapeHtml(t.prompt)}</strong><div class="muted" style="font-size:12px;">${escapeHtml(t.comment || "")}</div></div>
+            <span class="badge ${cls}">${escapeHtml(t.status)}</span>
+          </div>
+        `;
+      }).join("");
+
+      const errorsHtml = (data.errors && data.errors.length)
+        ? data.errors.map(e => `
+            <div class="error-item">
+              <div><del style="color:var(--danger);">${escapeHtml(e.original)}</del> → <strong style="color:var(--success);">${escapeHtml(e.corrected)}</strong></div>
+              <div class="muted" style="margin-top:3px;">${escapeHtml(e.explanationTr)}</div>
+            </div>
+          `).join("")
+        : `<div class="banner banner-info" style="margin:0;">Önemli bir dilbilgisi hatası tespit edilmedi. Harika!</div>`;
+
+      const tipsHtml = (data.coachingTips || []).map(tip => `<li style="margin-bottom:5px;">${escapeHtml(tip)}</li>`).join("");
+
+      return `
+        <div class="score-hero">
+          <div>
+            <div style="font-size:12px; opacity:0.85; font-weight:700;">TOPLAM PUAN (${escapeHtml(data.cardId || "")})</div>
+            <div class="score-big tabular">${escapeHtml(sc.total)} <span style="font-size:20px; opacity:0.8;">/ 20</span></div>
+          </div>
+          <button class="btn btn-sm" style="background:rgba(255,255,255,0.2); color:#fff;" onclick="copyReportToClipboard('${escapeHtml(data.id || "")}')">
+            Raporu Kopyala
+          </button>
+        </div>
+
+        <div class="subscore-grid">
+          <div class="subscore"><div class="subscore-num tabular">${escapeHtml(sc.opening)}/2</div><div class="subscore-lbl">Açılış</div></div>
+          <div class="subscore"><div class="subscore-num tabular">${escapeHtml(sc.taskCompletion)}/8</div><div class="subscore-lbl">Görev Tamamlama</div></div>
+          <div class="subscore"><div class="subscore-num tabular">${escapeHtml(sc.grammarVocab)}/5</div><div class="subscore-lbl">Dilbilgisi/Kelime</div></div>
+          <div class="subscore"><div class="subscore-num tabular">${escapeHtml(sc.fluencyPronunciation)}/5</div><div class="subscore-lbl">Akıcılık/Telaffuz</div></div>
+        </div>
+
+        <p class="muted" style="font-size:11.5px; margin:0 0 12px;">
+          Not: TAÜ örnek sınavı toplam 20 puan üzerinden değerlendirilir; alt başlık puan dağılımı (2/8/5/5) pratik geri bildirimi için yapılandırılmıştır.
+        </p>
+
+        <div class="panel">
+          <h4 class="panel-title">Transkripsiyon (Söyledikleriniz)</h4>
+          <p style="margin:0; font-size:14px; line-height:1.6;">${escapeHtml(data.transcript || "")}</p>
+        </div>
+
+        <div class="panel">
+          <h4 class="panel-title">Açılış Bilgileri Kontrolü</h4>
+          <div class="check-list-table">${openingHtml}</div>
+        </div>
+
+        <div class="panel">
+          <h4 class="panel-title">Görev & Ekstra Nokta (?) Kontrolü</h4>
+          <div class="check-list-table">${taskHtml}</div>
+        </div>
+
+        <div class="panel">
+          <h4 class="panel-title">Hata ve Düzeltmeler</h4>
+          ${errorsHtml}
+        </div>
+
+        <div class="panel">
+          <h4 class="panel-title">Örnek A1 Model Cevap</h4>
+          <div class="script-box" style="margin-top:0;">${escapeHtml(data.modelAnswerDe || "")}</div>
+          <p class="muted mt-2" style="margin-bottom:0;"><strong>Türkçe Özeti:</strong> ${escapeHtml(data.modelAnswerTr || "")}</p>
+        </div>
+
+        <div class="panel">
+          <h4 class="panel-title">Süre & Koçluk Önerileri</h4>
+          <p class="muted" style="margin-top:0;"><strong>Süre:</strong> ${escapeHtml(data.timingFeedback || "")}</p>
+          <ul style="margin:0; padding-left:18px; font-size:13.5px;">${tipsHtml}</ul>
+        </div>
+      `;
+    }
+
+    function renderAnalysisResult(data, container) {
+      container.innerHTML = renderAnalysisHtml(data);
+    }
+
+    function copyReportToClipboard(attemptId) {
+      const data = history.find(h => h.id === attemptId) || lastAnalysisResult;
+      if (!data) return;
+      const sc = data.scores || {};
+      const text = [
+        `TAÜ A1 MA Raporu — Kart: ${data.cardId || currentCard?.id || ""}`,
+        `Puan: ${sc.total ?? "?"}/20 (Açılış: ${sc.opening ?? "?"}/2, Görev: ${sc.taskCompletion ?? "?"}/8, Dilbilgisi: ${sc.grammarVocab ?? "?"}/5, Akıcılık: ${sc.fluencyPronunciation ?? "?"}/5)`,
+        `Süre: ${formatMMSS(data.duration || currentAudioDuration)}`,
+        `Transkripsiyon:\n${data.transcript || ""}`
+      ].join("\n\n");
+
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("Rapor panoya kopyalandı!");
+      } catch {
+        showToast("Kopyalama başarısız oldu.");
+      }
+      ta.remove();
+    }
+
+    /* =====================================================================
+       11. KARTLAR YÖNETİMİ
+    ===================================================================== */
+    function setCardsFilter(f) {
+      cardsFilter = f;
+      document.querySelectorAll("#cards-filter-chips .chip").forEach(c => {
+        c.classList.toggle("active", c.getAttribute("data-filter") === f);
+      });
+      renderCardsList();
+    }
+
+    function renderCardsList() {
+      const q = (document.getElementById("cards-search").value || "").trim().toLowerCase();
+      document.getElementById("cards-count-label").textContent = String(cards.length);
+
+      const filtered = cards.filter(c => {
+        if (cardsFilter === "Modelltest" || cardsFilter === "MA Kartları" || cardsFilter === "Özel") {
+          if (c.source !== cardsFilter) return false;
+        } else if (cardsFilter === "unpracticed") {
+          if (getCardStats(c.id).count > 0) return false;
+        } else if (cardsFilter === "weak") {
+          const st = getCardStats(c.id);
+          if (st.count === 0 || (st.best !== null && st.best >= 14)) return false;
+        }
+        if (q) {
+          const hay = `${c.id} ${c.topic} ${(c.prompts || []).join(" ")}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const container = document.getElementById("cards-list-container");
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="panel" style="text-align:center;" class="muted">Eşleşen kart bulunamadı.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(c => {
+        const st = getCardStats(c.id);
+        const scoreBadge = st.best !== null
+          ? `<span class="badge ${st.best >= 14 ? "badge-success" : "badge-warning"} tabular">En İyi: ${st.best}/20</span>`
+          : `<span class="badge badge-muted">Çalışılmadı</span>`;
+        const tags = (c.prompts || []).map(p => `<span class="prompt-tag">${escapeHtml(p)}</span>`).join("");
+
+        return `
+          <div class="card-item">
+            <div class="card-item-head">
+              <div>
+                <span class="badge badge-primary">${escapeHtml(c.id)}</span>
+                <span class="badge badge-muted">${escapeHtml(c.source)}</span>
+              </div>
+              ${scoreBadge}
+            </div>
+            <div class="card-item-topic">${escapeHtml(c.topic)}</div>
+            <div class="prompt-tags">${tags}<span class="prompt-tag" style="border:1px dashed var(--accent); color:var(--accent);">?</span></div>
+            <div class="muted mb-2" style="font-size:12px;">Deneme: ${st.count}${c.note ? " • " + escapeHtml(c.note) : ""}</div>
+            <div class="btn-row">
+              <button class="btn btn-accent btn-sm" onclick="practiceCard('${escapeHtml(c.id)}')">Bu Kartı Çalış</button>
+              <button class="btn btn-outline btn-sm" onclick="openCardModal('${escapeHtml(c.id)}')">Düzenle</button>
+              <button class="btn btn-outline btn-sm" style="color:var(--danger);" onclick="confirmDeleteCard('${escapeHtml(c.id)}')">Sil</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function practiceCard(cardId) {
+      const found = cards.find(c => c.id === cardId);
+      if (!found) return;
+      currentCard = found;
+      lastDrawnId = found.id;
+      stage = "idle";
+      document.getElementById("stage-timer-panel").classList.add("hidden");
+      document.getElementById("stage-review-panel").classList.add("hidden");
+      document.getElementById("analysis-result-container").classList.add("hidden");
+      renderCurrentCard();
+      switchView("exam");
+      showToast(`${cardId} yüklendi.`);
+    }
+
+    function openCardModal(cardId = null) {
+      const modal = document.getElementById("card-modal");
+      document.getElementById("edit-card-id").value = cardId || "";
+      if (cardId) {
+        const c = cards.find(x => x.id === cardId);
+        if (!c) return;
+        document.getElementById("card-modal-title").textContent = `Kartı Düzenle (${c.id})`;
+        document.getElementById("card-topic-input").value = c.topic;
+        document.getElementById("card-p1").value = c.prompts?.[0] || "";
+        document.getElementById("card-p2").value = c.prompts?.[1] || "";
+        document.getElementById("card-p3").value = c.prompts?.[2] || "";
+        document.getElementById("card-note-input").value = c.note || "";
+      } else {
+        document.getElementById("card-modal-title").textContent = "Yeni Kart Ekle";
+        document.getElementById("card-topic-input").value = "";
+        document.getElementById("card-p1").value = "";
+        document.getElementById("card-p2").value = "";
+        document.getElementById("card-p3").value = "";
+        document.getElementById("card-note-input").value = "";
+      }
+      modal.classList.add("open");
+    }
+
+    function closeCardModal() {
+      document.getElementById("card-modal").classList.remove("open");
+    }
+
+    function saveCardFromModal() {
+      const editId = document.getElementById("edit-card-id").value;
+      const topic = document.getElementById("card-topic-input").value.trim();
+      if (!topic) {
+        showToast("Lütfen ana konu sorusunu yazın.");
+        return;
+      }
+      const prompts = [
+        document.getElementById("card-p1").value.trim(),
+        document.getElementById("card-p2").value.trim(),
+        document.getElementById("card-p3").value.trim()
+      ].filter(Boolean);
+      const note = document.getElementById("card-note-input").value.trim();
+
+      if (editId) {
+        const idx = cards.findIndex(c => c.id === editId);
+        if (idx !== -1) {
+          cards[idx] = { ...cards[idx], topic, prompts, note: note || undefined };
+          if (currentCard?.id === editId) currentCard = cards[idx];
+        }
+        showToast("Kart güncellendi.");
+      } else {
+        const newId = `K-${String(cards.length + 1).padStart(2, "0")}`;
+        cards.push({ id: newId, source: "Özel", topic, prompts, extraPrompt: "?", note: note || undefined });
+        showToast(`Yeni kart eklendi: ${newId}`);
+      }
+      persistCards();
+      closeCardModal();
+      renderCardsList();
+      renderCurrentCard();
+    }
+
+    function confirmDeleteCard(cardId) {
+      openConfirmModal("Kartı Sil", `${cardId} kartını havuzdan silmek istediğinizden emin misiniz?`, () => {
+        cards = cards.filter(c => c.id !== cardId);
+        persistCards();
+        if (currentCard?.id === cardId && cards.length > 0) {
+          currentCard = cards[0];
+          renderCurrentCard();
+        }
+        renderCardsList();
+        showToast("Kart silindi.");
+      });
+    }
+
+    /* =====================================================================
+       12. GEÇMİŞ & İSTATİSTİKLER
+    ===================================================================== */
+    function renderHistory() {
+      const total = history.length;
+      const scores = history.map(h => h.scores?.total).filter(n => typeof n === "number");
+      const avg = scores.length ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1) : "—";
+      const best = scores.length ? Math.max(...scores) : "—";
+      const unique = new Set(history.map(h => h.cardId)).size;
+
+      document.getElementById("stat-total").textContent = String(total);
+      document.getElementById("stat-avg").textContent = String(avg);
+      document.getElementById("stat-best").textContent = String(best);
+      document.getElementById("stat-unique").textContent = `${unique}/${cards.length}`;
+
+      const container = document.getElementById("history-list-container");
+      if (history.length === 0) {
+        container.innerHTML = `<div class="panel" style="text-align:center;"><div class="muted">Henüz kaydedilmiş bir analiz denemeniz yok. <strong>Sınav</strong> sekmesinden başlayabilirsiniz.</div></div>`;
+        return;
+      }
+
+      container.innerHTML = history.map(h => {
+        const dt = new Date(h.createdAt).toLocaleString("tr-TR", { dateStyle: "short", timeStyle: "short" });
+        const sc = h.scores?.total ?? "—";
+        const badgeCls = typeof sc === "number" ? (sc >= 14 ? "badge-success" : "badge-warning") : "badge-muted";
+        return `
+          <div class="card-item">
+            <div class="card-item-head">
+              <div>
+                <span class="badge badge-primary">${escapeHtml(h.cardId)}</span>
+                <span class="muted" style="font-size:12px; margin-left:4px;">${escapeHtml(dt)} • ${formatMMSS(h.duration || 0)}</span>
+              </div>
+              <span class="badge ${badgeCls} tabular">${escapeHtml(sc)}/20</span>
+            </div>
+            <div class="card-item-topic">${escapeHtml(h.cardTopic || "")}</div>
+            <div class="btn-row mt-2">
+              <button class="btn btn-outline btn-sm" onclick="toggleHistoryDetail('${escapeHtml(h.id)}')">Detayı Aç</button>
+              <button class="btn btn-outline btn-sm" style="color:var(--danger);" onclick="confirmDeleteAttempt('${escapeHtml(h.id)}')">Sil</button>
+            </div>
+            <div id="hist-detail-${escapeHtml(h.id)}" class="hidden mt-2"></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function toggleHistoryDetail(attemptId) {
+      const box = document.getElementById(`hist-detail-${attemptId}`);
+      if (!box) return;
+      if (!box.classList.contains("hidden")) {
+        box.classList.add("hidden");
+        return;
+      }
+      const attempt = history.find(h => h.id === attemptId);
+      if (!attempt) return;
+
+      const blob = await getAudioBlob(attemptId);
+      let audioHtml = "";
+      if (blob) {
+        const url = URL.createObjectURL(blob);
+        audioHtml = `
+          <audio controls src="${url}"></audio>
+          <button class="btn btn-primary btn-sm btn-block mb-2" onclick="downloadHistoryAudio('${escapeHtml(attemptId)}')">Sesi İndir</button>
+        `;
+      } else {
+        audioHtml = `<div class="muted mb-2" style="font-size:12px;">Ses kaydı bu tarayıcı belleğinde bulunamadı.</div>`;
+      }
+
+      box.innerHTML = audioHtml + renderAnalysisHtml(attempt);
+      box.classList.remove("hidden");
+    }
+
+    async function downloadHistoryAudio(attemptId) {
+      const attempt = history.find(h => h.id === attemptId);
+      const blob = await getAudioBlob(attemptId);
+      if (!blob || !attempt) return;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = buildOfficialFilename(attempt.cardId, attempt.mimeType || blob.type);
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    function confirmDeleteAttempt(attemptId) {
+      openConfirmModal("Denemeyi Sil", "Bu deneme ve ses kaydı kalıcı olarak silinecek.", async () => {
+        history = history.filter(h => h.id !== attemptId);
+        persistHistory();
+        await deleteAudioBlob(attemptId);
+        renderHistory();
+        showToast("Deneme silindi.");
+      });
+    }
+
+    /* =====================================================================
+       13. AYARLAR & YEDEKLEME
+    ===================================================================== */
+    function syncSettingsUI() {
+      document.getElementById("set-name").value = settings.name || "";
+      document.getElementById("set-matrikel").value = settings.matrikel || "";
+      document.getElementById("set-class").value = settings.klasse || "";
+      document.getElementById("set-date").value = settings.date || getTodayTR();
+      document.getElementById("set-default-mode").value = settings.defaultMode || "official";
+      updateApiStatusUI();
+      updateOpeningPreviews();
+    }
+
+    function saveSettingsFromForm() {
+      settings.name = document.getElementById("set-name").value;
+      settings.matrikel = document.getElementById("set-matrikel").value;
+      settings.klasse = document.getElementById("set-class").value;
+      settings.date = document.getElementById("set-date").value;
+      settings.defaultMode = document.getElementById("set-default-mode").value;
+      persistSettings();
+      updateOpeningPreviews();
+    }
+
+    function exportBackupJson() {
+      const data = { exportedAt: new Date().toISOString(), settings, cards, history };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `TAU_A1_MA_Yedek_${getTodayTR()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast("JSON yedeği indirildi.");
+    }
+
+    function importBackupJson(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (parsed.settings) settings = { ...settings, ...parsed.settings };
+          if (Array.isArray(parsed.cards) && parsed.cards.length > 0) cards = parsed.cards;
+          if (Array.isArray(parsed.history)) history = parsed.history;
+          persistSettings();
+          persistCards();
+          persistHistory();
+          syncSettingsUI();
+          renderCardsList();
+          renderHistory();
+          showToast("Veriler başarıyla içe aktarıldı!");
+        } catch {
+          showToast("Geçersiz JSON dosyası.");
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    function openResetModal() {
+      openConfirmModal(
+        "Varsayılanlara Dön",
+        "Özel kart değişiklikleriniz ve ayarlarınız sıfırlanacak (42 orijinal kart geri yüklenecek).",
+        () => {
+          cards = DEFAULT_CARDS.map(x => ({ ...x, prompts: [...x.prompts] }));
+          persistCards();
+          currentCard = cards[0];
+          renderCurrentCard();
+          renderCardsList();
+          showToast("Kartlar varsayılana sıfırlandı.");
+        }
+      );
+    }
+
+    /* =====================================================================
+       14. ONAY MODALI
+    ===================================================================== */
+    function openConfirmModal(title, message, onOk) {
+      document.getElementById("confirm-title").textContent = title;
+      document.getElementById("confirm-message").textContent = message;
+      confirmCallback = onOk;
+      document.getElementById("confirm-modal").classList.add("open");
+    }
+
+    function closeConfirmModal() {
+      confirmCallback = null;
+      document.getElementById("confirm-modal").classList.remove("open");
+    }
+
+    document.getElementById("confirm-ok-btn").addEventListener("click", () => {
+      const cb = confirmCallback;
+      closeConfirmModal();
+      if (typeof cb === "function") cb();
+    });
+
+    /* =====================================================================
+       15. UYGULAMA BAŞLATMA
+    ===================================================================== */
+    window.addEventListener("DOMContentLoaded", () => {
+      loadAllData();
+      document.getElementById("btn-sound-toggle").textContent = `Sesli Uyarı: ${settings.soundOn ? "Açık" : "Kapalı"}`;
+      setExamMode(examMode);
+      syncSettingsUI();
+      renderCurrentCard();
+      renderHistory();
+    });
+  </script>
+</body>
+</html>
+```
